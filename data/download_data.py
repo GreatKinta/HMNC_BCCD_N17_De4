@@ -11,8 +11,10 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import shutil
+import struct
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 import requests
@@ -56,8 +58,73 @@ def find_existing_csv() -> Path | None:
     return csv_files[0] if csv_files else None
 
 
+def extract_split_zip_pure_python(data_dir: Path) -> Path | None:
+    """Giải nén trực tiếp tệp split-ZIP chuẩn PKZIP (.z01 + .z02 + .zip) bằng Python thuần và kiểm CRC-32."""
+    parts = [data_dir / "data.z01", data_dir / "data.z02", data_dir / "data.zip"]
+    if not all(p.exists() for p in parts):
+        return None
+
+    with parts[0].open("rb") as f0:
+        header_buf = f0.read(128)
+
+    if not header_buf.startswith(b"PK\x07\x08PK\x03\x04"):
+        return None
+
+    _, _, _, comp_method, _, _, expected_crc, comp_size, uncomp_size, fn_len, ex_len = (
+        struct.unpack("<4sHHHHHIIIHH", header_buf[4:34])
+    )
+    if comp_method != 8:  # 8 = DEFLATE
+        return None
+
+    filename = header_buf[34 : 34 + fn_len].decode("utf-8", errors="replace")
+    out_path = data_dir / Path(filename).name
+    data_start = 34 + fn_len + ex_len
+
+    print(f"[Giải nén Python thuần] Đang giải nén {out_path.name} ({uncomp_size / (1024 * 1024):.2f} MB) ...")
+    decomp = zlib.decompressobj(-zlib.MAX_WBITS)
+    remaining = comp_size
+    actual_crc = 0
+    written = 0
+
+    with out_path.open("wb") as out_f:
+        for idx, part_path in enumerate(parts):
+            with part_path.open("rb") as pf:
+                if idx == 0:
+                    pf.seek(data_start)
+                while remaining > 0:
+                    chunk = pf.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+                    plain = decomp.decompress(chunk)
+                    if plain:
+                        out_f.write(plain)
+                        actual_crc = zlib.crc32(plain, actual_crc)
+                        written += len(plain)
+        tail = decomp.flush()
+        if tail:
+            out_f.write(tail)
+            actual_crc = zlib.crc32(tail, actual_crc)
+            written += len(tail)
+
+    if written != uncomp_size or (actual_crc & 0xFFFFFFFF) != expected_crc:
+        out_path.unlink(missing_ok=True)
+        raise RuntimeError(
+            f"Giải nén thất bại: kích thước {written}/{uncomp_size}, "
+            f"CRC {actual_crc & 0xFFFFFFFF:#x}/{expected_crc:#x}"
+        )
+    return out_path
+
+
 def try_extract_split_zip(zip_path: Path) -> bool:
-    """Thử giải nén tệp zip nhiều phần bằng 7z hoặc tar (nếu có sẵn trên máy)."""
+    """Giải nén tệp zip nhiều phần (ưu tiên Python thuần kiểm CRC-32, dự phòng 7z/tar)."""
+    try:
+        out = extract_split_zip_pure_python(zip_path.parent)
+        if out is not None and out.exists():
+            return True
+    except Exception as exc:
+        print(f"[Cảnh báo] Giải nén Python thuần gặp lỗi: {exc}")
+
     seven_zip = shutil.which("7z") or shutil.which("7za")
     if seven_zip:
         print(f"[Giải nén] Đang dùng {seven_zip} để giải nén {zip_path.name} ...")
@@ -70,7 +137,6 @@ def try_extract_split_zip(zip_path: Path) -> bool:
             return True
         print("[Cảnh báo] 7z trả về lỗi:", res.stderr.strip())
 
-    # Trên Windows 10/11, bsdtar đôi khi hỗ trợ một số archive; thử thêm nếu không có 7z
     tar_bin = shutil.which("tar")
     if tar_bin:
         print(f"[Giải nén] Thử dùng {tar_bin} để giải nén {zip_path.name} ...")

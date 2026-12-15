@@ -1,0 +1,4 @@
+﻿Đặc trưng chu kỳ,Trung vị Bình thường,Trung vị Trộm điện,Fisher,Mann-Whitney U,p-value
+autocorr_lag7,0.679,0.7918,0.09531,19370265.0,1.346021117702362e-71
+fft_weekly_energy,0.0017,0.0012,0.00788,28284685.0,6.673065560288151e-21
+weekend_weekday_ratio,1.0092,1.0171,0.00042,23823594.0,1.96549249172485e-05

@@ -33,11 +33,11 @@ pip install -r requirements.txt
 python data/download_data.py
 ```
 
-- **Thông tin xác thực tệp đã dùng (TV1 điền sau khi chạy `download_data.py`):**
-  - Ngày tải: `.../.../2026`
+- **Thông tin xác thực tệp đã dùng (đã kiểm chứng bằng `python data/download_data.py`):**
+  - Ngày tải: `15/12/2026`
   - Tên tệp CSV: `data/data.csv`
-  - Kích thước: `... bytes`
-  - Mã băm SHA-256: `...`
+  - Kích thước: `175,194,613 bytes` (`167,08 MB`)
+  - Mã băm SHA-256: `99f8fd315626b1f729a9a03a97cb52ed097ab4d43e5771e21554c9e0c369b9b7`
 
 ---
 
@@ -82,5 +82,12 @@ HMNC_BCCD_N17_De4/
 | Số hiệu trong báo cáo | Tệp kết quả trong `results/` | Tệp / hàm sinh kết quả | Thành viên |
 | :--- | :--- | :--- | :---: |
 | Bảng 1.1 (Kích thước & tỉ lệ nhãn 3 tập) | `results/tables/tab_1_1_split_summary.csv` | `src/data_prep.py::summarize_splits` | TV1 |
-| Hình 1.1–1.4 (EDA) | `results/figures/fig_1_*.png` | `src/data_prep.py` / `notebooks/` | TV1 |
-| *(Cập nhật đủ mọi bảng, hình khi hoàn thiện)* | `...` | `...` | TV1/2/3 |
+| Hình 1.1 (Phân bố nhãn FLAG) | `results/figures/fig_1_1_class_distribution.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
+| Hình 1.2 (Tỉ lệ thiếu theo KH & lớp) | `results/figures/fig_1_2_missing_by_customer.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
+| Hình 1.3 (Tỉ lệ thiếu theo thời gian) | `results/figures/fig_1_3_missing_over_time.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
+| Hình 1.4 (Chuỗi tiêu thụ mẫu) | `results/figures/fig_1_4_sample_consumption.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
+| Bảng 3.1 (Xếp hạng Fisher đặc trưng) | `results/tables/tab_3_1_fisher_ranking.csv` | `src/features.py::compute_fisher_scores` | TV1 |
+| Bảng R1 (Thống kê thiếu theo nhãn) | `results/tables/tab_6_r1_missing_stats.csv` | `src/features.py::summarize_missing_by_label` | TV1 |
+| Hình R3 (Heatmap tuần × thứ) | `results/figures/fig_6_r3_weekly_heatmap.png` | `src/features.py::analyze_weekly_periodicity_r3` | TV1 |
+| Bảng R3 (Kiểm định Mann–Whitney chu kỳ) | `results/tables/tab_6_r3_periodicity_tests.csv` | `src/features.py::analyze_weekly_periodicity_r3` | TV1 |
+| *(TV2 & TV3 bổ sung tiếp các bảng/hình còn lại)* | `...` | `...` | TV2/TV3 |

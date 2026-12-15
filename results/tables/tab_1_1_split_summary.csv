@@ -1,0 +1,4 @@
+﻿Tập dữ liệu,Số khách hàng,Bình thường (FLAG=0),Trộm điện (FLAG=1),Tỉ lệ trộm điện (%),Tỉ lệ giá trị thiếu (%)
+Huấn luyện (Train),25423,23254,2169,8.532,25.69
+Kiểm định (Val),8474,7751,723,8.532,25.346
+Kiểm tra (Test),8475,7752,723,8.531,25.783
