@@ -1,0 +1,21 @@
+# Dữ liệu gốc dung lượng lớn (không nộp kèm theo quy định Mục 2.2)
+data/*.csv
+data/*.zip
+data/*.z01
+data/*.z02
+data/*.parquet
+data/*.npz
+
+# Môi trường ảo & cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Tệp hệ thống & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
