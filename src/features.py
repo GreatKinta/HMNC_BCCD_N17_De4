@@ -1,11 +1,4 @@
-"""TV1 – Tiền xử lý R1, xây dựng đặc trưng nghiệp vụ (B6), chu kỳ tuần (R3) và khung tự cài PCA/LDA.
-
-LƯU Ý LIÊM CHÍNH HỌC THUẬT (Mục 2.4 & Mục 7 của đề bài):
-    - Các hàm tiền xử lý dữ liệu, trích xuất đặc trưng bảng và thống kê R1/R3 được tổ chức rõ ràng.
-    - Riêng hai lớp lõi `CustomPCA` và `CustomLDA` (thuộc danh mục bắt buộc tự cài bằng NumPy
-      ở Mục 2.4.iv) được giữ dạng khung TODO kèm công thức từng bước và hàm kiểm thử đối chiếu
-      với `sklearn.decomposition.PCA` (ngưỡng 10^-6) để TV1 tự hoàn thiện và làm chủ khi vấn đáp.
-"""
+"""TV1 – Tiền xử lý R1, đặc trưng nghiệp vụ (B6.1–B6.2), PCA/LDA tự cài (B6.3–B6.4) và chu kỳ tuần (R3)."""
 
 from __future__ import annotations
 
@@ -322,69 +315,124 @@ def analyze_weekly_periodicity_r3(
 
 
 # =====================================================================
-# 4. PHẦN BẮT BUỘC TV1 TỰ CÀI ĐẶT BẰNG NUMPY (MỤC 2.4.iv – B6.3 & B6.4)
+# 4. PCA & LDA TỰ CÀI ĐẶT BẰNG NUMPY (MỤC 2.4.iv – B6.3 & B6.4)
 # =====================================================================
 class CustomPCA:
-    """PCA tự cài đặt bằng NumPy (SVD hoặc trị riêng ma trận hiệp phương sai).
-
-    TODO (TV1 tự hoàn thiện theo Mục 2.4.iv và B6.3):
-        1. fit(X):
-           - Tính mean_ = X.mean(axis=0), căn giữa X_c = X - mean_.
-           - Dùng SVD: U, S, Vt = np.linalg.svd(X_c, full_matrices=False)
-             (hoặc tính ma trận hiệp phương sai C = (X_c.T @ X_c) / (n - 1) rồi np.linalg.eigh(C)).
-           - Trị riêng (phương sai giải thích): eigenvalues_ = (S ** 2) / (n - 1).
-           - Tỉ lệ phương sai giải thích: explained_variance_ratio_ = eigenvalues_ / eigenvalues_.sum().
-           - Chuẩn hóa quy ước dấu (tùy chọn): thành phần có trị tuyệt đối lớn nhất dương.
-           - Lưu components_ = Vt[:n_components].
-        2. transform(X): trả về (X - mean_) @ components_.T.
-        3. inverse_transform(Z): trả về Z @ components_ + mean_.
-        4. reconstruction_error(X): trả về trung bình ||X - inverse_transform(transform(X))||_2^2.
-    """
+    """PCA tự cài đặt bằng NumPy qua phân rã giá trị kỳ dị SVD (float64)."""
 
     def __init__(self, n_components: int) -> None:
-        self.n_components = n_components
+        self.n_components = int(n_components)
         self.mean_: np.ndarray | None = None
         self.components_: np.ndarray | None = None
         self.eigenvalues_: np.ndarray | None = None
         self.explained_variance_ratio_: np.ndarray | None = None
 
     def fit(self, X: np.ndarray) -> "CustomPCA":
-        raise NotImplementedError("TV1 tự cài đặt PCA bằng NumPy theo hướng dẫn ở docstring (Mục 2.4.iv).")
+        X64 = np.asarray(X, dtype=np.float64)
+        n_samples, n_features = X64.shape
+        if n_samples < 2:
+            raise ValueError("PCA cần ít nhất 2 mẫu để tính hiệp phương sai mẫu (chia n - 1).")
+
+        # Bước 1: Căn giữa dữ liệu theo từng chiều
+        self.mean_ = X64.mean(axis=0)
+        X_centered = X64 - self.mean_
+
+        # Bước 2: Phân rã SVD: X_c = U @ diag(S) @ Vt  =>  C = (X_c^T X_c)/(n-1) = V @ diag(S^2/(n-1)) @ V^T
+        _, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+
+        # Bước 3: Trị riêng (phương sai giải thích) và tỉ lệ phương sai
+        eigenvalues = (S ** 2) / (n_samples - 1)
+        total_var = float(np.sum(eigenvalues))
+        explained_ratio = eigenvalues / total_var if total_var > 0 else np.zeros_like(eigenvalues)
+
+        # Bước 4: Quy ước dấu nhất quán (thành phần có trị tuyệt đối lớn nhất trong mỗi véc tơ riêng là dương)
+        max_abs_cols = np.argmax(np.abs(Vt), axis=1)
+        signs = np.sign(Vt[np.arange(Vt.shape[0]), max_abs_cols])
+        signs[signs == 0.0] = 1.0
+        Vt = Vt * signs[:, None]
+
+        k = min(self.n_components, Vt.shape[0])
+        self.eigenvalues_ = eigenvalues
+        self.explained_variance_ratio_ = explained_ratio
+        self.components_ = Vt[:k]
+        return self
 
     def transform(self, X: np.ndarray) -> np.ndarray:
-        raise NotImplementedError("TV1 tự cài đặt phép chiếu Z = (X - mean_) @ components_.T.")
+        assert self.mean_ is not None and self.components_ is not None, "Phải gọi fit() trước."
+        X64 = np.asarray(X, dtype=np.float64)
+        return (X64 - self.mean_) @ self.components_.T
 
     def inverse_transform(self, Z: np.ndarray) -> np.ndarray:
-        raise NotImplementedError("TV1 tự cài đặt phép tái tạo X_hat = Z @ components_ + mean_.")
+        assert self.mean_ is not None and self.components_ is not None, "Phải gọi fit() trước."
+        Z64 = np.asarray(Z, dtype=np.float64)
+        return Z64 @ self.components_ + self.mean_
 
     def reconstruction_error(self, X: np.ndarray) -> float:
-        raise NotImplementedError("TV1 tự cài đặt tính sai số tái tạo trung bình.")
+        """Sai số tái tạo trung bình MSE theo từng mẫu: mean(||x - x_hat||_2^2)."""
+        X64 = np.asarray(X, dtype=np.float64)
+        X_hat = self.inverse_transform(self.transform(X64))
+        return float(np.mean(np.sum((X64 - X_hat) ** 2, axis=1)))
 
 
 class CustomLDA:
-    """LDA hai lớp (Fisher) tự cài đặt bằng NumPy.
+    """LDA hai lớp (Fisher) tự cài đặt bằng NumPy (float64).
 
-    TODO (TV1 tự hoàn thiện theo Mục 2.4.iv và B6.4):
-        1. fit(X, y):
-           - Tách X_0 (y == 0) và X_1 (y == 1), tính m_0, m_1.
-           - Tính ma trận phân tán trong lớp:
-             S_W = (X_0 - m_0).T @ (X_0 - m_0) + (X_1 - m_1).T @ (X_1 - m_1).
-           - Nếu S_W suy biến / điều kiện xấu, cộng reg * I (ví dụ reg = 1e-3).
-           - Giải hệ S_W @ w = (m_1 - m_0) bằng np.linalg.solve, chuẩn hóa w = w / ||w||_2.
-        2. transform(X): trả về giá trị chiếu 1 chiều (X @ w).
+    Hỗ trợ nhãn y ∈ {0, 1} hoặc y ∈ {-1, +1} (quy ước lớp dương là y == 1).
+    Nếu ma trận S_W suy biến hoặc điều kiện xấu, tự động cộng `reg * I` (mặc định 1e-3 * I).
     """
 
-    def __init__(self, reg: float = 1e-3) -> None:
-        self.reg = reg
+    def __init__(self, reg: float = 1e-3, auto_regularize: bool = True) -> None:
+        self.reg = float(reg)
+        self.auto_regularize = bool(auto_regularize)
         self.w_: np.ndarray | None = None
         self.m0_: np.ndarray | None = None
         self.m1_: np.ndarray | None = None
+        self.sw_: np.ndarray | None = None
+        self.sb_: np.ndarray | None = None
+        self.was_regularized_: bool = False
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "CustomLDA":
-        raise NotImplementedError("TV1 tự cài đặt LDA Fisher hai lớp bằng NumPy (Mục 2.4.iv).")
+        X64 = np.asarray(X, dtype=np.float64)
+        y_arr = np.asarray(y)
+        pos_mask = y_arr == 1
+        neg_mask = ~pos_mask
+        if not np.any(pos_mask) or not np.any(neg_mask):
+            raise ValueError("LDA hai lớp yêu cầu cả hai lớp đều có ít nhất 1 mẫu.")
+
+        X0 = X64[neg_mask]
+        X1 = X64[pos_mask]
+        self.m0_ = X0.mean(axis=0)
+        self.m1_ = X1.mean(axis=0)
+
+        D0 = X0 - self.m0_
+        D1 = X1 - self.m1_
+        self.sw_ = (D0.T @ D0) + (D1.T @ D1)
+        diff = (self.m1_ - self.m0_).reshape(-1, 1)
+        self.sb_ = diff @ diff.T
+
+        d = X64.shape[1]
+        sw_used = self.sw_.copy()
+        self.was_regularized_ = False
+
+        if self.auto_regularize:
+            cond_num = np.linalg.cond(sw_used)
+            if not np.isfinite(cond_num) or cond_num > 1e10:
+                sw_used = sw_used + self.reg * np.eye(d, dtype=np.float64)
+                self.was_regularized_ = True
+        elif self.reg > 0.0:
+            sw_used = sw_used + self.reg * np.eye(d, dtype=np.float64)
+            self.was_regularized_ = True
+
+        w_raw = np.linalg.solve(sw_used, self.m1_ - self.m0_)
+        norm_w = float(np.linalg.norm(w_raw))
+        if norm_w < 1e-12:
+            raise ValueError("Véc tơ chiếu LDA có chuẩn bằng 0.")
+        self.w_ = w_raw / norm_w
+        return self
 
     def transform(self, X: np.ndarray) -> np.ndarray:
-        raise NotImplementedError("TV1 tự cài đặt phép chiếu 1D X @ w_.")
+        assert self.w_ is not None, "Phải gọi fit() trước."
+        return np.asarray(X, dtype=np.float64) @ self.w_
 
 
 def verify_pca_against_sklearn(X_train: np.ndarray, n_components: int = 10) -> float:
@@ -399,3 +447,194 @@ def verify_pca_against_sklearn(X_train: np.ndarray, n_components: int = 10) -> f
     print(f"[Kiểm chứng PCA] Sai khác trị riêng lớn nhất so với sklearn: {max_diff:.3e}")
     assert max_diff <= 1e-6, f"Chưa đạt ngưỡng 10^-6 (hiện tại: {max_diff:.3e})"
     return max_diff
+
+
+# =====================================================================
+# 5. PHÂN TÍCH TƯƠNG QUAN, PCA CHUỖI, LDA & CHỌN ĐẶC TRƯNG (B6.1, B6.3, B6.4)
+# =====================================================================
+def analyze_feature_correlations(df_feat_train: pd.DataFrame, threshold: float = 0.85) -> pd.DataFrame:
+    """Vẽ ma trận tương quan (B6.1) và liệt kê các cặp đặc trưng dư thừa (|r| >= threshold)."""
+    ensure_output_dirs()
+    corr = df_feat_train.corr()
+
+    fig, ax = plt.subplots(figsize=(9.5, 8.0))
+    im = ax.imshow(corr.to_numpy(), cmap="coolwarm", vmin=-1.0, vmax=1.0)
+    cols = list(corr.columns)
+    ax.set_xticks(range(len(cols)))
+    ax.set_yticks(range(len(cols)))
+    ax.set_xticklabels(cols, rotation=45, ha="right", fontsize=9)
+    ax.set_yticklabels(cols, fontsize=9)
+    ax.set_title("Ma trận tương quan Pearson giữa 14 đặc trưng nghiệp vụ (tập Train)")
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="Hệ số tương quan r")
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "fig_3_1_feature_correlation.png", dpi=150)
+    plt.close(fig)
+
+    pairs = []
+    for i in range(len(cols)):
+        for j in range(i + 1, len(cols)):
+            val = float(corr.iloc[i, j])
+            if abs(val) >= threshold:
+                pairs.append({"Biến 1": cols[i], "Biến 2": cols[j], "Tương quan r": round(val, 4)})
+    pairs_df = pd.DataFrame(pairs, columns=["Biến 1", "Biến 2", "Tương quan r"])
+    pairs_df.to_csv(TABLES_DIR / "tab_3_1b_redundant_pairs.csv", index=False, encoding="utf-8-sig")
+    return pairs_df
+
+
+def run_pca_analysis_b63(
+    X_seq_train_norm: np.ndarray,
+    X_seq_val_norm: np.ndarray,
+    dates: pd.DatetimeIndex,
+    k_list: Tuple[int, ...] = (5, 10, 20, 50, 100),
+) -> Tuple[CustomPCA, pd.DataFrame, int]:
+    """Chạy PCA tự cài trên chuỗi tiêu thụ đã chuẩn hóa theo từng KH (B6.3).
+
+    - Đối chiếu trị riêng với sklearn.decomposition.PCA (ngưỡng 10^-6).
+    - Vẽ biểu đồ phương sai giải thích & tích lũy (Hình 3.2) và hệ số tải PC1–PC2 (Hình 3.3).
+    - Tính sai số tái tạo trên train & val theo k (Bảng 3.2) và chọn k đạt ≥ 80% phương sai.
+    """
+    ensure_output_dirs()
+    X_tr64 = np.asarray(X_seq_train_norm, dtype=np.float64)
+    X_va64 = np.asarray(X_seq_val_norm, dtype=np.float64)
+
+    max_k = max(k_list)
+    pca_full = CustomPCA(n_components=max_k).fit(X_tr64)
+    verify_pca_against_sklearn(X_tr64, n_components=20)
+
+    assert pca_full.explained_variance_ratio_ is not None and pca_full.components_ is not None
+    cum_var = np.cumsum(pca_full.explained_variance_ratio_)
+    k_80 = int(np.searchsorted(cum_var, 0.80) + 1)
+    k_90 = int(np.searchsorted(cum_var, 0.90) + 1)
+
+    # Bảng sai số tái tạo và phương sai tích lũy theo các mốc k
+    rows = []
+    for k in k_list:
+        sub_pca = CustomPCA(n_components=k)
+        sub_pca.mean_ = pca_full.mean_
+        sub_pca.components_ = pca_full.components_[:k]
+        rows.append(
+            {
+                "Số thành phần k": k,
+                "Phương sai tích lũy (%)": round(float(cum_var[k - 1] * 100.0), 3),
+                "Sai số tái tạo Train (MSE)": round(sub_pca.reconstruction_error(X_tr64), 4),
+                "Sai số tái tạo Val (MSE)": round(sub_pca.reconstruction_error(X_va64), 4),
+            }
+        )
+    pca_df = pd.DataFrame(rows)
+    pca_df.to_csv(TABLES_DIR / "tab_3_2_pca_summary.csv", index=False, encoding="utf-8-sig")
+
+    # Hình 3.2: Scree plot + Phương sai tích lũy (top 100 PC)
+    n_plot = min(100, len(cum_var))
+    xs = np.arange(1, n_plot + 1)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.2))
+    ax1.bar(xs[:30], pca_full.explained_variance_ratio_[:30] * 100.0, color="#2E6DA4")
+    ax1.set_xlabel("Thành phần chính (PC)")
+    ax1.set_ylabel("Phương sai giải thích (%)")
+    ax1.set_title("Phương sai giải thích của 30 PC đầu tiên")
+    ax1.grid(axis="y", alpha=0.3)
+
+    ax2.plot(xs, cum_var[:n_plot] * 100.0, color="#1B365D", linewidth=1.8)
+    ax2.axhline(80.0, color="#D9534F", linestyle="--", label=f"80% (k = {k_80})")
+    ax2.axhline(90.0, color="#5CB85C", linestyle=":", label=f"90% (k = {k_90})")
+    ax2.set_xlabel("Số thành phần chính k")
+    ax2.set_ylabel("Phương sai tích lũy (%)")
+    ax2.set_title("Đường cong phương sai tích lũy PCA chuỗi tiêu thụ")
+    ax2.legend()
+    ax2.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "fig_3_2_pca_variance.png", dpi=150)
+    plt.close(fig)
+
+    # Hình 3.3: Diễn giải 2 thành phần chính đầu qua hệ số tải (loadings) theo thời gian
+    fig, axes = plt.subplots(2, 1, figsize=(10.5, 5.4), sharex=True)
+    for idx_pc in range(2):
+        ev_pct = pca_full.explained_variance_ratio_[idx_pc] * 100.0
+        axes[idx_pc].plot(dates, pca_full.components_[idx_pc], linewidth=0.9, color="#1F5C99" if idx_pc == 0 else "#C9302C")
+        axes[idx_pc].axhline(0.0, color="gray", linewidth=0.7, linestyle="--")
+        axes[idx_pc].set_ylabel(f"Hệ số tải PC{idx_pc + 1}")
+        axes[idx_pc].set_title(f"Hệ số tải PC{idx_pc + 1} (giải thích {ev_pct:.2f}% phương sai)")
+        axes[idx_pc].grid(alpha=0.3)
+    axes[1].set_xlabel("Thời gian (2014–2016)")
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "fig_3_3_pca_loadings.png", dpi=150)
+    plt.close(fig)
+
+    return pca_full, pca_df, k_80
+
+
+def run_lda_and_feature_selection_b64(
+    X_feat_train_z: np.ndarray,
+    y_train: np.ndarray,
+    feature_names: List[str],
+    df_feat_train: pd.DataFrame,
+    seed: int = 2043,
+) -> Tuple[CustomLDA, Dict[str, List[str]], pd.DataFrame]:
+    """Chạy LDA hai lớp tự cài và chọn đặc trưng theo 2 họ (Lọc Fisher + Nhúng L1) trên tập train (B6.4)."""
+    from sklearn.linear_model import LogisticRegression
+
+    ensure_output_dirs()
+
+    # 1) LDA hai lớp tự cài + vẽ phân bố giá trị chiếu 1D
+    lda = CustomLDA(reg=1e-3, auto_regularize=True).fit(X_feat_train_z, y_train)
+    proj = lda.transform(X_feat_train_z)
+
+    fig, ax = plt.subplots(figsize=(7.5, 4.2))
+    ax.hist(proj[y_train == 0], bins=40, density=True, alpha=0.6, label="Bình thường (0)", color="#2E6DA4")
+    ax.hist(proj[y_train == 1], bins=40, density=True, alpha=0.6, label="Trộm điện (1)", color="#C9302C")
+    ax.set_xlabel("Giá trị chiếu LDA 1D (w^T x)")
+    ax.set_ylabel("Mật độ xác suất")
+    ax.set_title("Phân bố hình chiếu LDA hai lớp trên 14 đặc trưng nghiệp vụ (tập Train)")
+    ax.legend()
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "fig_3_4_lda_projection.png", dpi=150)
+    plt.close(fig)
+
+    # 2) Họ lọc (Filter): xếp hạng Fisher + loại biến tương quan |r| > 0,90 giữ biến Fisher cao hơn
+    fisher_df = compute_fisher_scores(X_feat_train_z, y_train, feature_names)
+    corr_abs = df_feat_train.corr().abs()
+    selected_filter: List[str] = []
+    for feat in fisher_df["Đặc trưng"].tolist():
+        if all(float(corr_abs.loc[feat, kept]) < 0.90 for kept in selected_filter):
+            selected_filter.append(feat)
+    selected_filter_top = selected_filter[:8]
+
+    # 3) Họ nhúng (Embedded L1): LogisticRegression phạt L1 chỉ fit trên tập train
+    import inspect
+
+    sig_params = inspect.signature(LogisticRegression.__init__).parameters
+    if "alpha" in sig_params:
+        clf_l1 = LogisticRegression(
+            alpha=20.0, l1_ratio=1.0, solver="saga", max_iter=3000, tol=1e-4, random_state=seed
+        )
+    else:
+        clf_l1 = LogisticRegression(
+            penalty="l1", solver="liblinear", C=0.05, max_iter=1000, random_state=seed
+        )
+    clf_l1.fit(X_feat_train_z, y_train)
+    coefs = np.abs(clf_l1.coef_.ravel())
+    l1_order = np.argsort(-coefs)
+    selected_l1 = [feature_names[i] for i in l1_order if coefs[i] > 1e-3][:8]
+
+    # Lưu bảng chọn đặc trưng của 2 họ
+    fisher_map = dict(zip(fisher_df["Đặc trưng"], fisher_df["Fisher"]))
+    coef_map = {feature_names[i]: float(clf_l1.coef_.ravel()[i]) for i in range(len(feature_names))}
+    sel_rows = []
+    for feat in feature_names:
+        sel_rows.append(
+            {
+                "Đặc trưng": feat,
+                "Fisher": round(float(fisher_map[feat]), 6),
+                "Hệ số L1": round(float(coef_map[feat]), 5),
+                "Giữ (Lọc Fisher)": "Có" if feat in selected_filter_top else "Không",
+                "Giữ (Nhúng L1)": "Có" if feat in selected_l1 else "Không",
+            }
+        )
+    sel_df = pd.DataFrame(sel_rows).sort_values("Fisher", ascending=False).reset_index(drop=True)
+    sel_df.to_csv(TABLES_DIR / "tab_3_3_feature_selection.csv", index=False, encoding="utf-8-sig")
+
+    selected_dict = {
+        "filter_fisher": selected_filter_top,
+        "embedded_l1": selected_l1,
+    }
+    return lda, selected_dict, sel_df

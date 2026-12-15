@@ -87,7 +87,15 @@ HMNC_BCCD_N17_De4/
 | Hình 1.3 (Tỉ lệ thiếu theo thời gian) | `results/figures/fig_1_3_missing_over_time.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
 | Hình 1.4 (Chuỗi tiêu thụ mẫu) | `results/figures/fig_1_4_sample_consumption.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
 | Bảng 3.1 (Xếp hạng Fisher đặc trưng) | `results/tables/tab_3_1_fisher_ranking.csv` | `src/features.py::compute_fisher_scores` | TV1 |
+| Hình 3.1 (Ma trận tương quan 14 đặc trưng) | `results/figures/fig_3_1_feature_correlation.png` | `src/features.py::analyze_feature_correlations` | TV1 |
+| Bảng 3.1b (Các cặp đặc trưng tương quan cao) | `results/tables/tab_3_1b_redundant_pairs.csv` | `src/features.py::analyze_feature_correlations` | TV1 |
+| Hình 3.2 (Phương sai giải thích & tích lũy PCA) | `results/figures/fig_3_2_pca_variance.png` | `src/features.py::run_pca_analysis_b63` | TV1 |
+| Hình 3.3 (Hệ số tải loadings PC1 & PC2) | `results/figures/fig_3_3_pca_loadings.png` | `src/features.py::run_pca_analysis_b63` | TV1 |
+| Bảng 3.2 (Phương sai tích lũy & sai số tái tạo PCA) | `results/tables/tab_3_2_pca_summary.csv` | `src/features.py::run_pca_analysis_b63` | TV1 |
+| Hình 3.4 (Hình chiếu 1D LDA hai lớp) | `results/figures/fig_3_4_lda_projection.png` | `src/features.py::run_lda_and_feature_selection_b64` | TV1 |
+| Bảng 3.3 (Chọn đặc trưng 2 họ: Fisher & L1) | `results/tables/tab_3_3_feature_selection.csv` | `src/features.py::run_lda_and_feature_selection_b64` | TV1 |
 | Bảng R1 (Thống kê thiếu theo nhãn) | `results/tables/tab_6_r1_missing_stats.csv` | `src/features.py::summarize_missing_by_label` | TV1 |
 | Hình R3 (Heatmap tuần × thứ) | `results/figures/fig_6_r3_weekly_heatmap.png` | `src/features.py::analyze_weekly_periodicity_r3` | TV1 |
 | Bảng R3 (Kiểm định Mann–Whitney chu kỳ) | `results/tables/tab_6_r3_periodicity_tests.csv` | `src/features.py::analyze_weekly_periodicity_r3` | TV1 |
+| Phụ lục A – B7.3 (Đối chiếu tính tay PCA & LDA) | `results/tables/tab_A_3_b73_pca_lda.txt` | `src/hand_calc.py::compute_b73_pca_lda` | TV1 |
 | *(TV2 & TV3 bổ sung tiếp các bảng/hình còn lại)* | `...` | `...` | TV2/TV3 |
