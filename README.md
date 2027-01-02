@@ -1,101 +1,98 @@
-# HMNC_BCCD_N17_De4 – Phát hiện khách hàng trộm cắp điện từ dữ liệu công tơ (SGCC)
+# HMNC – Đề 4: Phát hiện khách hàng trộm cắp điện (SGCC)
 
-- **Học phần:** Học máy nâng cao (`004295`)
-- **Đề bài:** Đề 4 – Phát hiện khách hàng trộm cắp điện từ dữ liệu công tơ (ngành điện)
-- **Mã nhóm:** `G = 17`
-- **Hạt giống cố định:** `SEED = 2026 + 17 = 2043`
-- **Nhánh làm việc:** `tv1-data-features` (TV1), `tv2-linear-r4` (TV2), `tv3-mlp-eval` (TV3)
-
----
-
-## 1. Môi trường Python và cài đặt thư viện
-
-- **Phiên bản Python khuyến nghị:** Python 3.10 trở lên (nhóm kiểm thử trên Python 3.12).
-- **Cài đặt thư viện:**
-
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
+## Chạy lại
+```
 pip install -r requirements.txt
+python data/tai_du_lieu.py        # cần git; in kích thước và SHA-256
+python chay_tat_ca.py --seed 2043       # Nhóm 17: SEED = 2026 + 17
+python report/tao_bao_cao.py              # dựng báo cáo (cần pandoc, LibreOffice, pdftotext)
+node slides/tao_slide.js         # dựng slide (cần pptxgenjs)
+```
+Chạy riêng một giai đoạn: `python chay_tat_ca.py --stage prep|linear|perceptron|mlp|feature|final|hand` (theo đúng thứ tự).
+
+**Lưu ý khi đổi SEED:** bảng, hình được sinh lại tự động, nhưng nhận xét trong báo cáo và số liệu trên slide được viết theo SEED 2043, phải rà soát lại.
+
+## Thời gian và cấu hình
+Khoảng 6–8 phút trên 1 lõi CPU, không dùng GPU. Cần khoảng 3 GB RAM.
+
+## Cấu trúc
+- `src/`: mã nguồn (GD, perceptron, MLP, PCA, LDA tự cài đặt bằng NumPy)
+- `results/tables`, `results/figures`: kết quả. Tệp `Bang_x.y`, `Hinh_x.y` đánh số theo báo cáo; `bang_x_y`, `hinh_x_y` là tệp trung gian do mã sinh.
+- `report/`, `slides/`: báo cáo và slide
+
+## SHA-256 dữ liệu
+```
+data.z01	20971520	c324df53c88358a50aa23fd843b1e15af06e7a20b72d901a98d957c304a52b67
+data.z02	20971520	34a30c8eea0fdfa77d58e15cd01c5593ea354ead4cc408a1b87364f6c46d4ed7
+data.zip	10527833	1e06ad5f5e13f56f2a72bea304864d259e060d6ad95b3b030a4ad050d8df82d4
+data.csv	175194613	99f8fd315626b1f729a9a03a97cb52ed097ab4d43e5771e21554c9e0c369b9b7
 ```
 
----
+## Dữ liệu: nguồn và ngày tải
+https://github.com/henryRDlab/ElectricityTheftDetection (data.zip, data.z01, data.z02), đặt vào `data/`. Ngày tải: .../.../.... (nhóm điền).
 
-## 2. Nguồn dữ liệu và cách đặt tệp
-
-- **Bộ dữ liệu:** SGCC Electricity Theft Dataset (State Grid Corporation of China), công bố kèm bài báo Zheng et al. (2018) `[9]`.
-- **Nguồn tải gốc:** `https://github.com/henryRDlab/ElectricityTheftDetection` (tải đủ 3 tệp `data.zip`, `data.z01`, `data.z02` rồi giải nén cùng nhau), hoặc bản sao Kaggle *"SGCC Electricity Theft Detection"*.
-- **Cách đặt tệp:** Đặt tệp CSV sau giải nén vào thư mục `data/` (ví dụ `data/data.csv`). Không commit tệp CSV lên GitHub.
-- **Tải và kiểm tra mã băm SHA-256:**
-
-```bash
-python data/download_data.py
-```
-
-- **Thông tin xác thực tệp đã dùng (đã kiểm chứng bằng `python data/download_data.py`):**
-  - Ngày tải: `15/12/2026`
-  - Tên tệp CSV: `data/data.csv`
-  - Kích thước: `175,194,613 bytes` (`167,08 MB`)
-  - Mã băm SHA-256: `99f8fd315626b1f729a9a03a97cb52ed097ab4d43e5771e21554c9e0c369b9b7`
-
----
-
-## 3. Lệnh chạy lại toàn bộ kết quả
-
-```bash
-python run_all.py --seed 2043
-```
-
-- **Thời gian chạy ước tính:** `... phút` (yêu cầu ≤ 60 phút trên PC / Google Colab miễn phí).
-
----
-
-## 4. Cấu trúc thư mục (theo Phụ lục 2)
-
-```text
-HMNC_BCCD_N17_De4/
-├── README.md
-├── requirements.txt
-├── run_all.py
-├── data/
-│   └── download_data.py      # tải/kiểm tra dữ liệu, in kích thước & SHA-256
-├── src/
-│   ├── config.py             # hằng số dùng chung (G=17, SEED=2043, đường dẫn)
-│   ├── data_prep.py          # TV1: đọc, sort ngày, làm sạch, chia 60/20/20
-│   ├── features.py           # TV1: R1, đặc trưng mới, PCA/LDA tự cài, R3
-│   ├── optim_linear.py       # TV2: GD, SGD, mini-batch, momentum, Adam
-│   ├── perceptron.py         # TV2: PLA, Pocket, kiểm tra khả tách
-│   ├── mlp.py                # TV3: MLP forward, backward, grad_check, train
-│   ├── evaluate.py           # TV3: MAP@N, Precision@N, bootstrap, R2, vẽ hình
-│   └── hand_calc.py          # Cả 3 TV: đối chiếu tính tay cho Phụ lục A
-├── notebooks/                # EDA, phân tích bổ trợ
-└── results/
-    ├── figures/              # tên tệp theo số hình trong báo cáo
-    └── tables/               # tên tệp theo số bảng trong báo cáo
-```
-
----
-
-## 5. Bảng ánh xạ tệp kết quả với số hình, số bảng trong báo cáo (Phụ lục D)
-
-| Số hiệu trong báo cáo | Tệp kết quả trong `results/` | Tệp / hàm sinh kết quả | Thành viên |
-| :--- | :--- | :--- | :---: |
-| Bảng 1.1 (Kích thước & tỉ lệ nhãn 3 tập) | `results/tables/tab_1_1_split_summary.csv` | `src/data_prep.py::summarize_splits` | TV1 |
-| Hình 1.1 (Phân bố nhãn FLAG) | `results/figures/fig_1_1_class_distribution.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
-| Hình 1.2 (Tỉ lệ thiếu theo KH & lớp) | `results/figures/fig_1_2_missing_by_customer.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
-| Hình 1.3 (Tỉ lệ thiếu theo thời gian) | `results/figures/fig_1_3_missing_over_time.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
-| Hình 1.4 (Chuỗi tiêu thụ mẫu) | `results/figures/fig_1_4_sample_consumption.png` | `src/data_prep.py::generate_eda_figures` | TV1 |
-| Bảng 3.1 (Xếp hạng Fisher đặc trưng) | `results/tables/tab_3_1_fisher_ranking.csv` | `src/features.py::compute_fisher_scores` | TV1 |
-| Hình 3.1 (Ma trận tương quan 14 đặc trưng) | `results/figures/fig_3_1_feature_correlation.png` | `src/features.py::analyze_feature_correlations` | TV1 |
-| Bảng 3.1b (Các cặp đặc trưng tương quan cao) | `results/tables/tab_3_1b_redundant_pairs.csv` | `src/features.py::analyze_feature_correlations` | TV1 |
-| Hình 3.2 (Phương sai giải thích & tích lũy PCA) | `results/figures/fig_3_2_pca_variance.png` | `src/features.py::run_pca_analysis_b63` | TV1 |
-| Hình 3.3 (Hệ số tải loadings PC1 & PC2) | `results/figures/fig_3_3_pca_loadings.png` | `src/features.py::run_pca_analysis_b63` | TV1 |
-| Bảng 3.2 (Phương sai tích lũy & sai số tái tạo PCA) | `results/tables/tab_3_2_pca_summary.csv` | `src/features.py::run_pca_analysis_b63` | TV1 |
-| Hình 3.4 (Hình chiếu 1D LDA hai lớp) | `results/figures/fig_3_4_lda_projection.png` | `src/features.py::run_lda_and_feature_selection_b64` | TV1 |
-| Bảng 3.3 (Chọn đặc trưng 2 họ: Fisher & L1) | `results/tables/tab_3_3_feature_selection.csv` | `src/features.py::run_lda_and_feature_selection_b64` | TV1 |
-| Bảng R1 (Thống kê thiếu theo nhãn) | `results/tables/tab_6_r1_missing_stats.csv` | `src/features.py::summarize_missing_by_label` | TV1 |
-| Hình R3 (Heatmap tuần × thứ) | `results/figures/fig_6_r3_weekly_heatmap.png` | `src/features.py::analyze_weekly_periodicity_r3` | TV1 |
-| Bảng R3 (Kiểm định Mann–Whitney chu kỳ) | `results/tables/tab_6_r3_periodicity_tests.csv` | `src/features.py::analyze_weekly_periodicity_r3` | TV1 |
-| Phụ lục A – B7.3 (Đối chiếu tính tay PCA & LDA) | `results/tables/tab_A_3_b73_pca_lda.txt` | `src/hand_calc.py::compute_b73_pca_lda` | TV1 |
-| *(TV2 & TV3 bổ sung tiếp các bảng/hình còn lại)* | `...` | `...` | TV2/TV3 |
+## Ánh xạ tệp kết quả với hình, bảng trong báo cáo
+| Hình/Bảng | Tệp (trong results/) | Hàm sinh |
+|---|---|---|
+| Bảng 1.1 | tables/Bang_1.1.csv | Đề bài, README kho dữ liệu |
+| Bảng 1.2 | tables/Bang_1.2.csv | src/buoc_chuan_bi.py: run |
+| Hình 1.1 | figures/Hinh_1.1.png | buoc_chuan_bi.run |
+| Hình 1.2 | figures/Hinh_1.2.png | buoc_chuan_bi.run |
+| Hình 1.3 | figures/Hinh_1.3.png | buoc_chuan_bi.run |
+| Hình 1.4 | figures/Hinh_1.4.png | buoc_chuan_bi.run |
+| Hình 1.5 | figures/Hinh_1.5.png | buoc_chuan_bi.run |
+| Bảng 1.3 | tables/Bang_1.3.csv | src/chuan_bi_du_lieu.py: split |
+| Bảng 3.1 | tables/Bang_3.1.csv | src/dac_trung.py: engineer, fisher |
+| Hình 3.1 | figures/Hinh_3.1.png | buoc_chuan_bi.run |
+| Hình 3.2 | figures/Hinh_3.2.png | buoc_chuan_bi.run |
+| Bảng 3.2 | tables/Bang_3.2.csv | buoc_dac_trung.run |
+| Bảng 3.3 | tables/Bang_3.3.csv | buoc_dac_trung.run |
+| Hình 3.3 | figures/Hinh_3.3.png | buoc_dac_trung.run |
+| Hình 3.4 | figures/Hinh_3.4.png | buoc_dac_trung.run |
+| Bảng 3.4 | tables/Bang_3.4.csv | buoc_dac_trung.run |
+| Hình 3.5 | figures/Hinh_3.5.png | buoc_dac_trung.run |
+| Bảng 3.5 | tables/Bang_3.5.csv | buoc_dac_trung.run |
+| Hình 3.6 | figures/Hinh_3.6.png | buoc_dac_trung.run |
+| Bảng 3.6 | tables/Bang_3.6.csv | buoc_dac_trung.run |
+| Hình 3.7 | figures/Hinh_3.7.png | buoc_dac_trung.run |
+| Bảng 4.1 | tables/Bang_4.1.csv | buoc_tuyen_tinh.run |
+| Bảng 4.2 | tables/Bang_4.2.csv | toi_uu_tuyen_tinh.train |
+| Hình 4.1 | figures/Hinh_4.1.png | buoc_tuyen_tinh.run |
+| Bảng 4.3 | tables/Bang_4.3.csv | buoc_tuyen_tinh.run |
+| Hình 4.2 | figures/Hinh_4.2.png | buoc_tuyen_tinh.run |
+| Bảng 4.4 | tables/Bang_4.4.csv | buoc_tuyen_tinh.run |
+| Hình 4.3 | figures/Hinh_4.3.png | buoc_tuyen_tinh.run |
+| Bảng 4.5 | tables/Bang_4.5.csv | buoc_tuyen_tinh.run |
+| Bảng 4.6 | tables/Bang_4.6.csv | buoc_tuyen_tinh.run |
+| Bảng 4.7 | tables/Bang_4.7.csv | buoc_tuyen_tinh.run |
+| Hình 4.4 | figures/Hinh_4.4.png | perceptron.train |
+| Bảng 4.8 | tables/Bang_4.8.csv | buoc_perceptron.run |
+| Bảng 4.9 | tables/Bang_4.9.csv | buoc_dac_trung.run |
+| Hình 4.5 | figures/Hinh_4.5.png | buoc_dac_trung.run |
+| Bảng 5.1 | tables/Bang_5.1.csv | mang_noron.MLP.grad_check |
+| Bảng 5.2 | tables/Bang_5.2.csv | buoc_mang_noron.run |
+| Bảng 5.3 | tables/Bang_5.3.csv | buoc_mang_noron.run |
+| Bảng 5.4 | tables/Bang_5.4.csv | buoc_mang_noron.run |
+| Hình 5.1 | figures/Hinh_5.1.png | buoc_mang_noron.run |
+| Bảng 5.5 | tables/Bang_5.5.csv | buoc_mang_noron.run |
+| Hình 5.2 | figures/Hinh_5.2.png | buoc_mang_noron.run |
+| Bảng 5.6 | tables/Bang_5.6.csv | buoc_mang_noron.run |
+| Hình 5.3 | figures/Hinh_5.3.png | buoc_mang_noron.run |
+| Bảng 5.7 | tables/Bang_5.7.csv | buoc_mang_noron.run |
+| Bảng 5.8 | tables/Bang_5.8.csv | buoc_mang_noron.run |
+| Bảng 6.1 | tables/Bang_6.1.csv | buoc_dac_trung.run; chuan_bi_du_lieu.py |
+| Bảng 6.2 | tables/Bang_6.2.csv | buoc_chuan_bi.run |
+| Bảng 6.3 | tables/Bang_6.3.csv | buoc_dac_trung.run |
+| Hình 6.1 | figures/Hinh_6.1.png | buoc_danh_gia_cuoi.run |
+| Bảng 6.4 | tables/Bang_6.4.csv | buoc_danh_gia_cuoi.run; bang_6_7.csv |
+| Hình 6.2 | figures/Hinh_6.2.png | buoc_chuan_bi.run |
+| Bảng 6.5 | tables/Bang_6.5.csv | buoc_chuan_bi.run |
+| Bảng 6.6 | tables/Bang_6.6.csv | buoc_danh_gia_cuoi.run |
+| Bảng 6.7 | tables/Bang_6.7.csv | buoc_danh_gia_cuoi.inject |
+| Bảng 6.8 | tables/Bang_6.8.csv | buoc_danh_gia_cuoi.run; danh_gia.bootstrap |
+| Bảng 6.9 | tables/Bang_6.9.csv | buoc_danh_gia_cuoi.run |
+| Bảng 6.10 | tables/Bang_6.10.csv | buoc_danh_gia_cuoi.run |
+| Bảng 6.11 | tables/Bang_6.11.csv | buoc_danh_gia_cuoi.run |
+| Hình 6.3 | figures/Hinh_6.3.png | buoc_danh_gia_cuoi.run |
+| Bảng A.1 | tables/Bang_A.1.csv | tinh_tay.run |
+| Bảng A.2 | tables/Bang_A.2.csv | tinh_tay.run |

@@ -1,0 +1,16 @@
+{
+ "grad_max": 8.09e-08,
+ "best_name": "Nesterov",
+ "best_cfg": {
+  "hidden": [
+   32,
+   16
+  ],
+  "opt": "nesterov",
+  "patience": null
+ },
+ "best_epoch": 40,
+ "zero_W1_max": 0.0,
+ "const_W1_col_std": 0.0,
+ "zero_pred_std": 0.0
+}

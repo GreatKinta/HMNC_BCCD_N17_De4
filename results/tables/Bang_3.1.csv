@@ -1,0 +1,20 @@
+Đặc trưng,Nhóm,Công thức,Ý nghĩa,F trước,F sau
+std,gốc,thống kê trên ngày có số liệu,Mức/quy mô tiêu thụ,0.0026,0.2817
+max,gốc,thống kê trên ngày có số liệu,Mức/quy mô tiêu thụ,0.001,0.225
+mean,gốc,thống kê trên ngày có số liệu,Mức/quy mô tiêu thụ,0.0139,0.1839
+total,gốc,thống kê trên ngày có số liệu,Mức/quy mô tiêu thụ,0.0185,0.1195
+median,gốc,thống kê trên ngày có số liệu,Mức/quy mô tiêu thụ,0.011,0.1035
+acf7,mới,tự tương quan trễ 7,Chu kỳ tuần,0.0959,0.0967
+last90_ratio,mới,TB 90 ngày cuối / mean,Thay đổi gần đây,0.0322,0.0566
+max_miss_run,mới,chuỗi thiếu dài nhất,Mất tín hiệu liên tục,0.0259,0.0483
+zero_ratio,mới,#ngày = 0 / #ngày có số liệu,Công tơ ngừng ghi,0.0284,0.0284
+miss_ratio,mới,1 − n_valid/1035,Mất dữ liệu,0.026,0.0257
+n_valid,gốc,thống kê trên ngày có số liệu,Độ đầy đủ,0.026,0.0257
+slope,mới,hệ số góc LS × 365 / mean,Xu hướng theo năm,0.0157,0.0205
+half_ratio,mới,TB nửa sau / TB nửa đầu,Sụt giảm dài hạn,0.0059,0.0199
+weekend_ratio,mới,TB cuối tuần / TB ngày thường,Thói quen sinh hoạt,0.0001,0.0158
+min,gốc,thống kê trên ngày có số liệu,Mức/quy mô tiêu thụ,0.0016,0.0145
+fft_week,mới,tỉ trọng phổ tại chu kỳ 7 ngày,Chu kỳ tuần,0.0099,0.0115
+max_zero_run,mới,chuỗi ngày 0 dài nhất,Ngắt công tơ kéo dài,0.029,0.0092
+cv,mới,std/mean,Biến động tương đối,0.0093,0.0
+drop_count,mới,#tuần < 50% TB 4 tuần trước,Sụt giảm đột ngột,0.0,0.0

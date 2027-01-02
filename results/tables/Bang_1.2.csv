@@ -1,0 +1,11 @@
+Đặc trưng,Lớp,Trung bình,Trung vị,Độ lệch chuẩn
+mean,Bình thường,8.057,5.429,21.806
+mean,Trộm điện,28.73,8.656,174.225
+std,Bình thường,7.526,3.085,194.4
+std,Trộm điện,34.081,5.987,485.549
+max,Bình thường,123.342,21.85,5641.872
+max,Trộm điện,631.056,37.59,15094.103
+zero_ratio,Bình thường,0.189,0.007,0.331
+zero_ratio,Trộm điện,0.121,0.004,0.234
+miss_ratio,Bình thường,0.256,0.1,0.289
+miss_ratio,Trộm điện,0.322,0.228,0.292

@@ -1,0 +1,10 @@
+Tập lỗi,Nhóm nguyên nhân,Số KH,Tỉ lệ (%)
+Trộm điện ngoài top 1000,Thiếu dữ liệu nhiều,147,39.4
+Trộm điện ngoài top 1000,Không có dấu hiệu sụt giảm,133,35.7
+Trộm điện ngoài top 1000,Nhiều ngày bằng 0,45,12.1
+Trộm điện ngoài top 1000,Khác (biến động/mức tiêu thụ),25,6.7
+Trộm điện ngoài top 1000,Tiêu thụ giảm mạnh,23,6.2
+Bình thường trong top 200,Khác (biến động/mức tiêu thụ),47,69.1
+Bình thường trong top 200,Nhiều ngày bằng 0,10,14.7
+Bình thường trong top 200,Thiếu dữ liệu nhiều,6,8.8
+Bình thường trong top 200,Tiêu thụ giảm mạnh,5,7.4

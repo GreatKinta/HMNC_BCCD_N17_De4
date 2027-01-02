@@ -1,6 +1,8 @@
-numpy>=1.26.0
-pandas>=2.1.0
-scipy>=1.11.0
-scikit-learn>=1.4.0
-matplotlib>=3.8.0
-requests>=2.31.0
+# Python 3.12
+numpy==2.5.4
+pandas==3.0.6
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+# chỉ cần khi dựng lại báo cáo (kèm pandoc và LibreOffice)
+python-docx==1.2.0

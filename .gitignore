@@ -19,3 +19,5 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+results/tables/danh_sach_nghi_van_test.csv

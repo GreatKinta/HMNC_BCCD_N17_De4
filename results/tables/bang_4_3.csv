@@ -1,0 +1,13 @@
+Dữ liệu,eta,J sau 500 bước,J lớn nhất,Số bước J tăng,Trạng thái
+Có chuẩn hóa z-score,0.001,0.61246,0.69296,0,hội tụ chậm
+Có chuẩn hóa z-score,0.01,0.3478,0.69128,0,hội tụ chậm
+Có chuẩn hóa z-score,0.1,0.26087,0.67473,0,hội tụ
+Có chuẩn hóa z-score,1,0.25956,0.53614,0,hội tụ
+Có chuẩn hóa z-score,10,0.30784,1.9755,241,dao động
+Có chuẩn hóa z-score,100,3.1336,36.684,206,phân kỳ (J > ln 2)
+Không chuẩn hóa,1e-08,0.43307,0.6679,0,hội tụ chậm
+Không chuẩn hóa,1e-06,3.7168,7.3029,268,phân kỳ (J > ln 2)
+Không chuẩn hóa,0.001,2926.4,8012.7,260,phân kỳ (J > ln 2)
+Không chuẩn hóa,0.01,55170.0,80126.0,265,phân kỳ (J > ln 2)
+Không chuẩn hóa,0.1,435520.0,801250.0,263,phân kỳ (J > ln 2)
+Không chuẩn hóa,1,3907500.0,8012600.0,258,phân kỳ (J > ln 2)

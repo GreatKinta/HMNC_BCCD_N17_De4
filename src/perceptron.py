@@ -1,29 +1,36 @@
-"""TV2 – Tự cài đặt PLA, Pocket và kiểm tra khả tách tuyến tính (B4).
-
-Quy ước bắt buộc (B4.1, trang 6):
-    - Nhãn y ∈ {+1 (trộm điện), -1 (bình thường)}.
-    - Véc tơ mở rộng x̃ = (x, 1); khởi tạo w̃^(0) = 0.
-    - Mẫu có y · (w̃^T x̃) ≤ 0 là sai (kể cả khi bằng 0).
-"""
-
-from __future__ import annotations
-
+"""PLA, Pocket và kiểm tra khả tách tuyến tính. Nhãn ±1, x~=(x,1), w~0=0, sai khi y*g <= 0."""
 import numpy as np
+from scipy.optimize import linprog
 
+def train(X, y, epochs=20, eta=1.0, seed=None):
+    Xb = np.hstack([X, np.ones((len(X), 1))]); n = len(y)
+    w = np.zeros(Xb.shape[1]); best_w = w.copy(); best_err = n
+    rng = None if seed is None else np.random.default_rng(seed)
+    pla_hist, pocket_hist, updates = [], [], 0
+    for _ in range(epochs):
+        order = np.arange(n) if rng is None else rng.permutation(n)
+        start, changed = 0, False
+        while start < n:
+            chunk = order[start:start + 256]
+            bad = np.flatnonzero(y[chunk] * (Xb[chunk] @ w) <= 0)    # tìm mẫu sai đầu tiên
+            if len(bad) == 0:
+                start += len(chunk); continue
+            i = chunk[bad[0]]
+            w = w + eta * y[i] * Xb[i]; updates += 1; changed = True
+            start += bad[0] + 1
+            err = np.count_nonzero(y * (Xb @ w) <= 0)
+            if err < best_err: best_err, best_w = err, w.copy()
+        pla_hist.append(np.count_nonzero(y * (Xb @ w) <= 0) / n)
+        pocket_hist.append(best_err / n)
+        if not changed: break
+    return dict(w=w, pocket=best_w, pla_err=pla_hist, pocket_err=pocket_hist, updates=updates)
 
-class PerceptronPocket:
-    """PLA và Pocket tự cài bằng NumPy (Mục 2.4.ii)."""
+def score(w, X):
+    return X @ w[:-1] + w[-1]
 
-    def __init__(self, max_epochs: int = 100, lr: float = 1.0, use_pocket: bool = True, seed: int = 2043) -> None:
-        self.max_epochs = max_epochs
-        self.lr = lr
-        self.use_pocket = use_pocket
-        self.seed = seed
-        self.w_ext_: np.ndarray | None = None
-        self.error_history_: list[int] = []
-
-    def fit(self, X: np.ndarray, y_pm1: np.ndarray) -> "PerceptronPocket":
-        raise NotImplementedError("TV2 tự cài đặt PLA và Pocket đúng quy ước B4.1.")
-
-    def decision_function(self, X: np.ndarray) -> np.ndarray:
-        raise NotImplementedError("TV2 tự cài đặt tính điểm tuyến tính x̃ @ w̃.")
+def separability_lp(X, y):
+    """Bài toán khả thi: y_i (w.x_i + b) >= 1 với mọi i."""
+    Xb = np.hstack([X, np.ones((len(X), 1))])
+    res = linprog(np.zeros(Xb.shape[1]), A_ub=-(y[:, None] * Xb), b_ub=-np.ones(len(y)),
+                  bounds=[(None, None)] * Xb.shape[1], method="highs")
+    return res.status, res.message

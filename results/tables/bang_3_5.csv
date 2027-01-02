@@ -1,0 +1,4 @@
+Họ phương pháp,Số đặc trưng,Đặc trưng được giữ
+"Lọc: Fisher + loại |r| > 0,9",10,"std, mean, total, acf7, last90_ratio, max_miss_run, zero_ratio, miss_ratio, slope, half_ratio"
+Bọc: SFS (AUC trên 30% của tập huấn luyện),11,"std, max_miss_run, fft_week, last90_ratio, min, slope, n_valid, max_zero_run, weekend_ratio, cv, median"
+"Nhúng: L1 (C = 0,01)",8,"std, min, max_miss_run, slope, drop_count, acf7, fft_week, last90_ratio"

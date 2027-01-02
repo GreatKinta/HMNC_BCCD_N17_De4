@@ -1,0 +1,21 @@
+Loại lỗi,Mã KH,Hạng,kWh TB,Thiếu,Ngày 0,Nửa sau/đầu,Nhóm nguyên nhân
+Báo nhầm,E56FCB5A,8,28.06,0.51,0.0,1.14,Thiếu dữ liệu nhiều
+Báo nhầm,4CEC3420,18,9.92,0.02,0.0,1.73,Khác (biến động/mức tiêu thụ)
+Báo nhầm,3E805D13,29,11.14,0.27,0.0,2.02,Khác (biến động/mức tiêu thụ)
+Báo nhầm,19F20C6B,39,7.91,0.55,0.02,1.93,Thiếu dữ liệu nhiều
+Báo nhầm,63393EC9,43,8.56,0.57,0.02,1.32,Thiếu dữ liệu nhiều
+Báo nhầm,C18AE471,44,4.41,0.1,0.1,1.5,Khác (biến động/mức tiêu thụ)
+Báo nhầm,DDE1AEFD,45,9.02,0.48,0.0,1.05,Khác (biến động/mức tiêu thụ)
+Báo nhầm,3D5384BE,53,5.37,0.0,0.0,1.05,Khác (biến động/mức tiêu thụ)
+Báo nhầm,F5600FEC,55,3.15,0.08,0.22,1.82,Nhiều ngày bằng 0
+Báo nhầm,4F41AB03,61,9.01,0.02,0.0,0.83,Khác (biến động/mức tiêu thụ)
+Bỏ sót,6A16F4A2,8382,2.91,0.09,0.0,1.55,Không có dấu hiệu sụt giảm
+Bỏ sót,82A2D8CA,8364,10.83,0.18,0.0,1.23,Không có dấu hiệu sụt giảm
+Bỏ sót,F8663815,8340,2.96,0.01,0.07,0.3,Tiêu thụ giảm mạnh
+Bỏ sót,646B1C61,8109,2.07,0.0,0.12,0.87,Tiêu thụ giảm mạnh
+Bỏ sót,E1FCAE70,7848,4.1,0.12,0.11,0.28,Tiêu thụ giảm mạnh
+Bỏ sót,0A057029,7537,20.47,0.01,0.0,0.8,Khác (biến động/mức tiêu thụ)
+Bỏ sót,564C77BE,7309,4.61,0.18,0.06,17.92,Không có dấu hiệu sụt giảm
+Bỏ sót,24932D8B,7194,14.58,0.01,0.0,1.11,Không có dấu hiệu sụt giảm
+Bỏ sót,661F86D1,7134,31.09,0.09,0.04,0.83,Khác (biến động/mức tiêu thụ)
+Bỏ sót,885A7554,7115,7.78,0.03,0.14,2.24,Không có dấu hiệu sụt giảm

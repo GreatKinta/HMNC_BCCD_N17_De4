@@ -1,0 +1,3 @@
+Thành phần,Hệ số tải lớn nhất
+PC1 (33.4%),"mean (+0.37), total (+0.37), median (+0.35), zero_ratio (-0.34), max (+0.33), std (+0.31)"
+PC2 (20.1%),"n_valid (+0.49), miss_ratio (-0.49), max_miss_run (-0.45), half_ratio (-0.37), min (-0.23), drop_count (+0.21)"

@@ -1,0 +1,6 @@
+Biến,Ý nghĩa,Đơn vị,Kiểu,Thang đo
+CONS_NO,Mã khách hàng đã ẩn danh,–,chuỗi,định danh
+FLAG,1 = trộm điện; 0 = bình thường,–,số nguyên,định danh (nhị phân)
+Cột ngày (1.035),Điện năng tiêu thụ trong ngày,kWh,"số thực, có thiếu",tỉ lệ
+Ngày (tên cột),Ngày ghi chỉ số,ngày,ngày tháng,khoảng
+Đặc trưng tổng hợp (19),"Thống kê theo khách hàng, xem Bảng 3.1","kWh, ngày, tỉ lệ",số thực,tỉ lệ / khoảng

@@ -1,0 +1,13 @@
+So sánh,Chỉ số,Chênh lệch TB,KTC 95%,p (hai phía),Có ý nghĩa
+"MLP (tuần + chỉ báo thiếu, B) − MLP (19 đặc trưng)",MAP@100,0.1786,[0.0426; 0.3156],0.018,Có
+"MLP (tuần + chỉ báo thiếu, B) − MLP (19 đặc trưng)",MAP@200,0.1545,[0.0484; 0.2632],0.008,Có
+"MLP (tuần + chỉ báo thiếu, B) − MLP (19 đặc trưng)",AUC,0.0241,[0.0058; 0.0430],0.012,Có
+"MLP (tuần + chỉ báo thiếu, B) − LR (19 đặc trưng)",MAP@100,0.277,[0.1340; 0.4332],0.002,Có
+"MLP (tuần + chỉ báo thiếu, B) − LR (19 đặc trưng)",MAP@200,0.2514,[0.1378; 0.3744],0.002,Có
+"MLP (tuần + chỉ báo thiếu, B) − LR (19 đặc trưng)",AUC,0.0865,[0.0644; 0.1077],0.002,Có
+MLP (19 đặc trưng) − LR (19 đặc trưng),MAP@100,0.0984,[-0.0388; 0.2403],0.1938,Không
+MLP (19 đặc trưng) − LR (19 đặc trưng),MAP@200,0.0968,[-0.0104; 0.2058],0.0839,Không
+MLP (19 đặc trưng) − LR (19 đặc trưng),AUC,0.0624,[0.0491; 0.0765],0.002,Có
+"MLP (19 đặc trưng) − MLP (chuỗi ngày 1035, A)",MAP@100,-0.0064,[-0.1799; 0.1612],0.9091,Không
+"MLP (19 đặc trưng) − MLP (chuỗi ngày 1035, A)",MAP@200,0.0082,[-0.1197; 0.1340],0.9191,Không
+"MLP (19 đặc trưng) − MLP (chuỗi ngày 1035, A)",AUC,0.0287,[0.0083; 0.0476],0.004,Có

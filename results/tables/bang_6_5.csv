@@ -1,0 +1,5 @@
+Đặc trưng chu kỳ,TB bình thường,TB trộm,Trung vị bt,Trung vị trộm,Fisher,p một phía (trộm < bt),p hai phía,AUC hiệu ứng
+ACF trễ 7 sau khử xu hướng,-0.0884,-0.0986,-0.0913,-0.1021,0.0061,1.73e-08,3.47e-08,0.464
+Tự tương quan trễ 7 ngày,0.4507,0.5574,0.4832,0.6,0.0959,1.00e+00,4.24e-84,0.6258
+Tỉ trọng năng lượng chu kỳ tuần (FFT),0.0121,0.0096,0.0073,0.0056,0.0099,8.28e-25,1.66e-24,0.4339
+Tương quan trung bình giữa các thứ,0.6453,0.7284,0.6751,0.7668,0.101,1.00e+00,1.20e-95,0.636

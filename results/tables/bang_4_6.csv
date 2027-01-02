@@ -1,0 +1,21 @@
+Đặc trưng,Trọng số
+(hệ số tự do),-2.723
+std,0.734
+max_miss_run,0.455
+cv,-0.406
+max,0.322
+last90_ratio,0.246
+acf7,0.235
+mean,-0.231
+total,-0.201
+zero_ratio,0.167
+drop_count,0.126
+fft_week,-0.12
+weekend_ratio,0.093
+min,-0.079
+half_ratio,-0.078
+max_zero_run,-0.062
+slope,0.022
+median,0.005
+miss_ratio,-0.0
+n_valid,0.0

@@ -1,0 +1,9 @@
+{
+ "best": "MLP (19 đặc trưng)",
+ "second": "MLP (tuần + chỉ báo thiếu, B)",
+ "base": 0.08588810688297746,
+ "n_test": 8383,
+ "theft_test": 720,
+ "psi": 0.009102941165681677,
+ "pca_k_normal": 17
+}

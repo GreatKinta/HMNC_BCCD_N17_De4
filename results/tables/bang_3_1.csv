@@ -1,0 +1,20 @@
+Đặc trưng,Nhóm,Fisher trước biến đổi,Fisher sau biến đổi
+std,gốc,0.0026,0.2817
+max,gốc,0.001,0.225
+mean,gốc,0.0139,0.1839
+total,gốc,0.0185,0.1195
+median,gốc,0.011,0.1035
+acf7,mới,0.0959,0.0967
+last90_ratio,mới,0.0322,0.0566
+max_miss_run,mới,0.0259,0.0483
+zero_ratio,mới,0.0284,0.0284
+miss_ratio,mới,0.026,0.0257
+n_valid,gốc,0.026,0.0257
+slope,mới,0.0157,0.0205
+half_ratio,mới,0.0059,0.0199
+weekend_ratio,mới,0.0001,0.0158
+min,gốc,0.0016,0.0145
+fft_week,mới,0.0099,0.0115
+max_zero_run,mới,0.029,0.0092
+cv,mới,0.0093,0.0
+drop_count,mới,0.0,0.0

@@ -1,0 +1,21 @@
+Loại lỗi,Mã KH,Hạng,kWh TB,Thiếu,Ngày 0,Nửa sau/đầu,Nhóm nguyên nhân
+Báo nhầm,1B698C04,3,59.78,0.11,0.0,9.9,Khác (biến động/mức tiêu thụ)
+Báo nhầm,528A8F63,5,128.7,0.48,0.0,13.28,Khác (biến động/mức tiêu thụ)
+Báo nhầm,74D0E912,7,17.38,0.01,0.0,1.8,Khác (biến động/mức tiêu thụ)
+Báo nhầm,A1C4D930,10,52.04,0.71,0.38,100.0,Thiếu dữ liệu nhiều
+Báo nhầm,107EF503,13,764.64,0.19,1.0,0.0,Nhiều ngày bằng 0
+Báo nhầm,340D9829,15,101.06,0.17,0.16,0.85,Khác (biến động/mức tiêu thụ)
+Báo nhầm,7CF1DA2F,17,18.16,0.79,0.14,100.0,Thiếu dữ liệu nhiều
+Báo nhầm,8C434985,24,13.3,0.23,0.0,2.15,Khác (biến động/mức tiêu thụ)
+Báo nhầm,79F602A9,29,6.93,0.71,0.0,100.0,Thiếu dữ liệu nhiều
+Báo nhầm,01D7C7B7,30,253.41,0.71,0.0,100.0,Thiếu dữ liệu nhiều
+Bỏ sót,05C34142,8057,0.0,0.24,1.0,0.0,Nhiều ngày bằng 0
+Bỏ sót,F8B6F2A3,7835,3.43,0.5,0.0,1.21,Không có dấu hiệu sụt giảm
+Bỏ sót,FAD0F406,7756,0.0,0.71,0.99,100.0,Thiếu dữ liệu nhiều
+Bỏ sót,ADBAB2DA,7749,0.34,0.02,0.02,1.02,Không có dấu hiệu sụt giảm
+Bỏ sót,C7991A45,7734,5.61,0.23,0.0,0.95,Không có dấu hiệu sụt giảm
+Bỏ sót,24932D8B,7434,14.58,0.01,0.0,1.11,Không có dấu hiệu sụt giảm
+Bỏ sót,7CB5979C,7253,5.96,0.01,0.0,1.16,Không có dấu hiệu sụt giảm
+Bỏ sót,354C5360,7214,6.96,0.58,0.0,1.08,Thiếu dữ liệu nhiều
+Bỏ sót,646B1C61,7163,2.07,0.0,0.12,0.87,Tiêu thụ giảm mạnh
+Bỏ sót,88DC2C38,7136,8.54,0.72,0.0,100.0,Thiếu dữ liệu nhiều

@@ -1,0 +1,13 @@
+{
+ "lp_status": 2,
+ "lp_msg": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+ "cos": 1.0000000000000002,
+ "ratio": 100.00000000000003,
+ "same_pred": true,
+ "updates": 72501,
+ "baseline_err": 0.0851088829703901,
+ "pocket_err": 0.08432555224815917,
+ "pla_err": 0.09732884223719254,
+ "pla_min": 0.08495221682594391,
+ "pla_max": 0.1261554128152906
+}
